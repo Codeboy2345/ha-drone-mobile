@@ -1,6 +1,7 @@
 """The DroneMobile integration."""
 import asyncio
 from datetime import timedelta
+from pathlib import Path
 import logging
 
 import voluptuous as vol
@@ -12,6 +13,11 @@ from drone_mobile.exceptions import (
 )
 from drone_mobile.models import VehicleInfo
 
+from homeassistant.components.frontend import (
+    async_register_extra_module_url,
+    async_remove_extra_module_url,
+)
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -34,6 +40,30 @@ from .const import (
 )
 
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({})}, extra=vol.ALLOW_EXTRA)
+
+CARD_URL = "/drone_mobile_local/drone-sick-card.js"
+
+
+def _register_card(hass) -> None:
+    """Serve the bundled custom Lovelace card and register it with the frontend."""
+    if hass.data.get(f"{DOMAIN}_card"):
+        return
+    hass.data[f"{DOMAIN}_card"] = True
+    card_path = Path(__file__).parent / "www" / "drone-sick-card.js"
+    hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(card_path), cache_headers=False)]
+    )
+    async_register_extra_module_url(hass, CARD_URL)
+
+
+def _unregister_card(hass) -> None:
+    """Drop the card registration when no DroneMobile entries remain."""
+    if hass.data.get(DOMAIN):
+        return
+    if not hass.data.pop(f"{DOMAIN}_card", False):
+        return
+    async_remove_extra_module_url(hass, CARD_URL)
+
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -78,6 +108,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
+    _register_card(hass)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Register services
@@ -104,6 +136,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok:
         coordinator = hass.data[DOMAIN].pop(entry.entry_id)
         await hass.async_add_executor_job(coordinator.client.close)
+        _unregister_card(hass)
 
     return unload_ok
 

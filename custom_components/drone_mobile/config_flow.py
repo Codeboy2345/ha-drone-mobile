@@ -30,7 +30,7 @@ DATA_SCHEMA = vol.Schema(
         vol.Required(CONF_PASSWORD): str,
         vol.Required(CONF_UNIT, default=DEFAULT_UNIT): vol.In(CONF_UNITS),
         vol.Required(CONF_UPDATE_INTERVAL, default=DEFAULT_UPDATE_INTERVAL): vol.All(
-            vol.Coerce(int), vol.Range(min=2, max=60)
+            vol.Coerce(float), vol.Range(min=0.5, max=60)
         ),
         vol.Required(
             CONF_OVERRIDE_LOCK_STATE_CHECK, default=DEFAULT_OVERRIDE_LOCK_STATE_CHECK
@@ -279,7 +279,7 @@ class OptionsFlow(config_entries.OptionsFlow):
                 default=self.config_entry.options.get(
                     CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL
                 ),
-            ): vol.All(vol.Coerce(int), vol.Range(min=2, max=60)),
+            ): vol.All(vol.Coerce(float), vol.Range(min=0.5, max=60)),
             vol.Optional(
                 CONF_OVERRIDE_LOCK_STATE_CHECK,
                 default=self.config_entry.options.get(

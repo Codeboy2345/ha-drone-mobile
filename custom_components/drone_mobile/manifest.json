@@ -1,11 +1,15 @@
 {
   "domain": "drone_mobile",
   "name": "DroneMobile",
-  "codeowners": ["@bjhiltbrand"],
+  "codeowners": [
+    "@bjhiltbrand"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/bjhiltbrand/drone_mobile_home_assistant",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/bjhiltbrand/drone_mobile_home_assistant/issues",
-  "requirements": ["drone_mobile==0.4.1"],
-  "version": "2026.7.2"
+  "requirements": [
+    "drone_mobile==0.4.1"
+  ],
+  "version": "2026.12.23"
 }

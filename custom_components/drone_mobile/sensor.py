@@ -43,6 +43,7 @@ async def async_setup_entry(
 
     entities = [
         DroneMobileOdometer(coordinator, use_metric),
+        DroneMobileFuel(coordinator),
         DroneMobileBattery(coordinator),
         DroneMobileTemperature(coordinator, use_metric),
         DroneMobileAlarm(coordinator),
@@ -136,6 +137,30 @@ class DroneMobileBattery(DroneMobileEntity, SensorEntity):
         if status.battery_percent is not None:
             attrs["battery_percent"] = status.battery_percent
         return attrs
+
+
+class DroneMobileFuel(DroneMobileEntity, SensorEntity):
+    """Fuel level sensor."""
+
+    _attr_device_class = SensorDeviceClass.VOLUME_STORAGE  # overridden below
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator) -> None:
+        """Initialize the sensor."""
+        super().__init__(
+            coordinator=coordinator,
+            device_id="fuel_level",
+            name=f"{coordinator.vehicle.name} Fuel Level",
+        )
+        self._attr_device_class = None
+        self._attr_icon = "mdi:gas-station"
+
+    @property
+    def native_value(self) -> int | None:
+        """Return the fuel level percentage."""
+        status = self.coordinator.data["status"]
+        return status.fuel_level
 
 
 class DroneMobileTemperature(DroneMobileEntity, SensorEntity):

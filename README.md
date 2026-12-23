@@ -387,3 +387,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Disclaimer
 
 This integration is not affiliated with, endorsed by, or connected to DroneMobile, Firstech, or Compustar in any way. Use at your own risk.
+
+## Cody build: what's different from upstream
+
+- Polling down to 30 seconds: set Update interval to 0.5 (minutes) in Configure. Fair warning: 30s polling keeps the vehicle's cellular module awake, so expect faster car-battery drain and possible API throttling from DroneMobile.
+- New Fuel Level sensor (the API exposes it; upstream never wired it up).
+- Drone Sick Card: a custom Lovelace card bundled with the integration. It auto-registers when the integration loads, so it shows up directly in the card picker. Features: animated push-to-start button (breathing idle, amber crank pulse, green running glow with a run timer), needle volt gauge with red/amber/green zones, status chips (locked/engine/doors/trunk/hood), sensor tiles (inside/outside temp, odometer, fuel, cellular signal), and Lock/Unlock/Trunk/Panic/Refresh buttons.
+- Card config options: `accent` (hex color for glow/needle), `device_name` (to pick a vehicle when you have more than one).
